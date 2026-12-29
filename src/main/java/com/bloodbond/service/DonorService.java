@@ -153,6 +153,21 @@ public class DonorService {
         return donorResponseRepository.findRowsByDonorId(donorId);
     }
 
+    @Transactional(readOnly = true)
+    public List<DonorDonationRow> activeApprovedDonations(Long donorId) {
+        if (donorId == null) {
+            return new ArrayList<>();
+        }
+        List<DonorDonationRow> all = donorResponseRepository.findRowsByDonorId(donorId);
+        List<DonorDonationRow> alerts = new ArrayList<>();
+        for (DonorDonationRow row : all) {
+            if (row.isActiveApproved()) {
+                alerts.add(row);
+            }
+        }
+        return alerts;
+    }
+
     @Transactional
     public void respondToRequest(Long donorId, Long requestId) {
         Donor donor = donorRepository.findById(donorId)

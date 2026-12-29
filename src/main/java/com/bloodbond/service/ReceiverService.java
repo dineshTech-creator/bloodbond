@@ -150,6 +150,39 @@ public class ReceiverService {
     public void deleteRequest(Long requestId, Long receiverId) {
         BloodRequest request = bloodRequestRepository.findByIdAndReceiverId(requestId, receiverId)
                 .orElseThrow(() -> new IllegalArgumentException("Request not found for this receiver"));
+        List<DonorResponse> responses = donorResponseRepository.findByRequestId(requestId);
+        if (!responses.isEmpty()) {
+            donorResponseRepository.deleteAll(responses);
+            donorResponseRepository.flush();
+        }
         bloodRequestRepository.delete(request);
+    }
+
+    @Transactional
+    public void deletePatient(Long patientId, Long receiverId) {
+        Patient patient = patientRepository.findByIdWithHospital(patientId)
+                .orElseThrow(() -> new IllegalArgumentException("Patient not found."));
+        if (patient.getReceiver() == null || !patient.getReceiver().getId().equals(receiverId)) {
+            throw new IllegalStateException("You can only delete your own patients.");
+        }
+        List<BloodRequest> requests = bloodRequestRepository.findByPatientIdAndReceiverId(patientId, receiverId);
+        for (BloodRequest req : requests) {
+            if (!BloodRequest.STATUS_COMPLETED.equals(req.getStatus())) {
+                throw new IllegalStateException(
+                        "Complete or delete active blood requests for this patient before deleting patient details.");
+            }
+        }
+        for (BloodRequest req : requests) {
+            List<DonorResponse> responses = donorResponseRepository.findByRequestId(req.getId());
+            if (!responses.isEmpty()) {
+                donorResponseRepository.deleteAll(responses);
+            }
+            bloodRequestRepository.delete(req);
+        }
+        if (!requests.isEmpty()) {
+            donorResponseRepository.flush();
+            bloodRequestRepository.flush();
+        }
+        patientRepository.delete(patient);
     }
 }

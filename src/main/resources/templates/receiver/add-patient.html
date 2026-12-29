@@ -70,6 +70,7 @@
                     <th>Blood Group</th>
                     <th>Hospital</th>
                     <th>Condition</th>
+                    <th>Action</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -81,9 +82,14 @@
                         <div class="muted" th:text="${p.hospital.city}">City</div>
                     </td>
                     <td class="muted" th:text="${p.conditionDetails != null && !p.conditionDetails.isEmpty() ? p.conditionDetails : '—'}">—</td>
+                    <td>
+                        <form th:action="@{/receiver/patients/{id}/delete(id=${p.id})}" method="post" style="margin:0;">
+                            <button type="submit" class="btn-sm btn-grey">Delete</button>
+                        </form>
+                    </td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(patients)}">
-                    <td colspan="4" class="empty">You haven't added any patients yet.</td>
+                    <td colspan="5" class="empty">You haven't added any patients yet.</td>
                 </tr>
                 </tbody>
             </table>

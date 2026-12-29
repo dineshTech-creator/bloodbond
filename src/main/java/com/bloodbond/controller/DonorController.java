@@ -1,10 +1,12 @@
 package com.bloodbond.controller;
 
+import com.bloodbond.dto.DonorDonationRow;
 import com.bloodbond.dto.DonorRegistrationForm;
 import com.bloodbond.entity.Donor;
 import com.bloodbond.service.DonorService;
 import com.bloodbond.util.GeoUtil;
 import java.util.Collections;
+import java.util.List;
 import javax.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -55,6 +58,7 @@ public class DonorController {
         model.addAttribute("donor", donor);
         model.addAttribute("donorEmail", session.getAttribute("donorEmail"));
         model.addAttribute("donations", donorService.donationsBy(donorId));
+        model.addAttribute("approvedAlerts", donorService.activeApprovedDonations(donorId));
         return "donor/home";
     }
 
@@ -125,6 +129,7 @@ public class DonorController {
                 ? donorService.openRequestsFor(donorId, bloodGroup, activeLat, activeLon,
                         effectiveRadius > 0 ? effectiveRadius : null, city)
                 : Collections.emptyList());
+        model.addAttribute("approvedAlerts", donorService.activeApprovedDonations(donorId));
         return "donor/needed";
     }
 
@@ -132,7 +137,15 @@ public class DonorController {
     public String donations(HttpSession session, Model model) {
         Long donorId = (Long) session.getAttribute("donorId");
         model.addAttribute("donations", donorService.donationsBy(donorId));
+        model.addAttribute("approvedAlerts", donorService.activeApprovedDonations(donorId));
         return "donor/donations";
+    }
+
+    @GetMapping("/api/approved-alerts")
+    @ResponseBody
+    public List<DonorDonationRow> approvedAlertsApi(HttpSession session) {
+        Long donorId = (Long) session.getAttribute("donorId");
+        return donorService.activeApprovedDonations(donorId);
     }
 
     @PostMapping("/respond")

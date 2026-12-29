@@ -138,10 +138,24 @@ public class ReceiverController {
         Long receiverId = (Long) session.getAttribute("receiverId");
         try {
             receiverService.deleteRequest(id, receiverId);
-            redirectAttributes.addFlashAttribute("success", "Request deleted.");
+            redirectAttributes.addFlashAttribute("success", "Request log deleted.");
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", "You can only delete your own requests.");
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/receiver/status";
+    }
+
+    @PostMapping("/patients/{id}/delete")
+    public String deletePatient(@PathVariable Long id,
+                                HttpSession session,
+                                RedirectAttributes redirectAttributes) {
+        Long receiverId = (Long) session.getAttribute("receiverId");
+        try {
+            receiverService.deletePatient(id, receiverId);
+            redirectAttributes.addFlashAttribute("success", "Patient details deleted.");
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/receiver/patients/new";
     }
 }

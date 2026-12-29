@@ -17,6 +17,8 @@
     <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
 
+    <th:block th:replace="~{fragments/layout :: donorApprovalAlerts}"></th:block>
+
     <div class="card">
         <div class="table-wrap">
             <table>

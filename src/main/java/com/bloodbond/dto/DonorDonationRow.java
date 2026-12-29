@@ -12,19 +12,21 @@ public class DonorDonationRow {
     private final String hospitalName;
     private final String hospitalCity;
     private final String responseStatus;
+    private final String requestStatus;
     private final Boolean trackingActive;
     private final LocalDateTime createdAt;
 
     public DonorDonationRow(Long requestId, String patientName, String bloodGroup,
                             String hospitalName, String hospitalCity,
-                            String responseStatus, Boolean trackingActive,
-                            LocalDateTime createdAt) {
+                            String responseStatus, String requestStatus,
+                            Boolean trackingActive, LocalDateTime createdAt) {
         this.requestId = requestId;
         this.patientName = patientName;
         this.bloodGroup = bloodGroup;
         this.hospitalName = hospitalName;
         this.hospitalCity = hospitalCity;
         this.responseStatus = responseStatus;
+        this.requestStatus = requestStatus;
         this.trackingActive = trackingActive;
         this.createdAt = createdAt;
     }
@@ -53,8 +55,20 @@ public class DonorDonationRow {
         return responseStatus;
     }
 
+    public String getRequestStatus() {
+        return requestStatus;
+    }
+
     public boolean isApproved() {
         return "APPROVED".equalsIgnoreCase(responseStatus);
+    }
+
+    public boolean isCompleted() {
+        return "COMPLETED".equalsIgnoreCase(requestStatus);
+    }
+
+    public boolean isActiveApproved() {
+        return isApproved() && !isCompleted();
     }
 
     public boolean isTrackingActive() {

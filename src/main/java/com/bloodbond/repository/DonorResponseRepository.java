@@ -23,7 +23,7 @@ public interface DonorResponseRepository extends JpaRepository<DonorResponse, Lo
     List<PendingApprovalRow> findRowsByStatus(@Param("status") String status);
 
     @Query("select new com.bloodbond.dto.DonorDonationRow(br.id, p.patientName, br.bloodGroup, "
-            + "h.hospitalName, h.city, dr.status, dr.trackingActive, dr.createdAt) "
+            + "h.hospitalName, h.city, dr.status, br.status, dr.trackingActive, dr.createdAt) "
             + "from DonorResponse dr "
             + "join dr.request br "
             + "join br.patient p "

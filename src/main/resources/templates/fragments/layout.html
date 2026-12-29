@@ -26,5 +26,85 @@
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 </th:block>
 
+<th:block th:fragment="donorApprovalAlerts">
+    <div id="donorApprovalBannerWrap">
+        <div th:each="alert : ${approvedAlerts}" class="card"
+             style="border:2px solid #DC2626; background:#FEF2F2; margin-bottom:16px;">
+            <div class="map-toolbar" style="margin-bottom:0; gap:12px;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                        <span class="status-pill live" style="background:#DC2626; color:#fff;">
+                            <span class="pulse-dot" style="background:#fff;"></span> URGENT APPROVAL ALERT
+                        </span>
+                        <span class="blood-pill" th:text="${alert.bloodGroup}">O+</span>
+                    </div>
+                    <strong style="color:#991B1B; font-size:16px;">
+                        Admin approved your donation for <span th:text="${alert.patientName}">Patient</span>!
+                        Please hurry to <span th:text="${alert.hospitalName}">Hospital</span>
+                        <span th:if="${alert.hospitalCity != null && !alert.hospitalCity.isEmpty()}"
+                              th:text="${' (' + alert.hospitalCity + ')'}"></span>
+                        to donate blood.
+                    </strong>
+                </div>
+                <div class="actions-cell">
+                    <a class="btn btn-green" th:href="@{/track/{id}(id=${alert.requestId})}">
+                        Open Live Map &amp; Share Location
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    (function () {
+        const wrap = document.getElementById('donorApprovalBannerWrap');
+        if (!wrap) return;
+
+        function esc(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function renderAlerts(alerts) {
+            if (!Array.isArray(alerts) || alerts.length === 0) {
+                wrap.innerHTML = '';
+                return;
+            }
+            wrap.innerHTML = alerts.map(function (a) {
+                const city = a.hospitalCity ? ' (' + esc(a.hospitalCity) + ')' : '';
+                return '<div class="card" style="border:2px solid #DC2626; background:#FEF2F2; margin-bottom:16px;">' +
+                    '<div class="map-toolbar" style="margin-bottom:0; gap:12px;">' +
+                    '<div>' +
+                    '<div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">' +
+                    '<span class="status-pill live" style="background:#DC2626; color:#fff;">' +
+                    '<span class="pulse-dot" style="background:#fff;"></span> URGENT APPROVAL ALERT</span>' +
+                    '<span class="blood-pill">' + esc(a.bloodGroup) + '</span>' +
+                    '</div>' +
+                    '<strong style="color:#991B1B; font-size:16px;">' +
+                    'Admin approved your donation for ' + esc(a.patientName) + '! ' +
+                    'Please hurry to ' + esc(a.hospitalName) + city + ' to donate blood.' +
+                    '</strong>' +
+                    '</div>' +
+                    '<div class="actions-cell">' +
+                    '<a class="btn btn-green" href="/track/' + encodeURIComponent(a.requestId) + '">' +
+                    'Open Live Map &amp; Share Location</a>' +
+                    '</div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        setInterval(function () {
+            fetch('/donor/api/approved-alerts', { credentials: 'same-origin' })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) { if (data) renderAlerts(data); })
+                .catch(function () {});
+        }, 10000);
+    })();
+    </script>
+</th:block>
+
 <body></body>
 </html>

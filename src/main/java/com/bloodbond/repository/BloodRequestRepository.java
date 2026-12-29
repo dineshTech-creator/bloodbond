@@ -57,6 +57,8 @@ public interface BloodRequestRepository extends JpaRepository<BloodRequest, Long
 
     Optional<BloodRequest> findByIdAndReceiverId(Long id, Long receiverId);
 
+    List<BloodRequest> findByPatientIdAndReceiverId(Long patientId, Long receiverId);
+
     @Query("select br from BloodRequest br "
             + "join fetch br.patient "
             + "join fetch br.hospital "

@@ -27,6 +27,8 @@
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
+    <th:block th:replace="~{fragments/layout :: donorApprovalAlerts}"></th:block>
+
     <!-- Availability & Location Toggle Card -->
     <div class="card" th:style="${donor != null && donor.locationEnabled ? 'border-color:#A7F3D0; background:#F0FDF4;' : 'border-color:#FECACA; background:#FEF2F2;'}">
         <div class="map-toolbar" style="margin-bottom:0;">

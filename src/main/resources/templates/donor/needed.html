@@ -29,6 +29,8 @@
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
     <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
+    <th:block th:replace="~{fragments/layout :: donorApprovalAlerts}"></th:block>
+
     <form id="gpsForm" th:action="@{/donor/location/toggle}" method="post" style="display:none;">
         <input type="hidden" name="enabled" value="true">
         <input type="hidden" name="latitude" id="gpsLat">
