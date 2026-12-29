@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: adminNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Admin Overview</h2>
+            <p>Signed in as <strong th:text="${adminUser}">admin</strong> &middot; Verify matches &amp; monitor live tracking</p>
+        </div>
+    </div>
+
+    <div class="roles-grid">
+        <div class="feature-card">
+            <div class="feature-icon green">1</div>
+            <h3>Pending Approvals</h3>
+            <p>Review donor offers, approve matches, send email notifications, and unlock live tracking.</p>
+            <a class="btn btn-sm btn-green" th:href="@{/admin/mapping}">Review Approvals</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon blue">2</div>
+            <h3>All Requests</h3>
+            <p>Monitor every blood request across hospitals and inspect live tracking for approved matches.</p>
+            <a class="btn btn-sm btn-blue" th:href="@{/admin/requests}">View Requests</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon purple">3</div>
+            <h3>Hospitals &amp; Locations</h3>
+            <p>Add hospitals and pin their exact OpenStreetMap coordinates for distance-based matching.</p>
+            <a class="btn btn-sm" th:href="@{/admin/hospitals/new}">Manage Hospitals</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">4</div>
+            <h3>Registered Donors</h3>
+            <p>Browse all registered donors, blood groups, contact details, and saved GPS locations.</p>
+            <a class="btn btn-sm btn-grey" th:href="@{/admin/donors}">View Donors</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

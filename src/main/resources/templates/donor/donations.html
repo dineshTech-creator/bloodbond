@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('My Donations - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: donorNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>My Donation Offers</h2>
+            <p>After an admin approves your offer, open live tracking to share your location with the hospital.</p>
+        </div>
+        <a class="btn" th:href="@{/donor/needed}">Browse Requests</a>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Request ID</th>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Status</th>
+                    <th>Offered On</th>
+                    <th>Live Tracking</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${donations}">
+                    <td th:text="${'#' + row.requestId}">#1</td>
+                    <td style="font-weight:600;" th:text="${row.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${row.bloodGroup}">A+</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${row.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${row.hospitalCity}">City</div>
+                    </td>
+                    <td>
+                        <span th:if="${row.approved}" class="status-pill approved">APPROVED</span>
+                        <span th:unless="${row.approved}" class="status-pill pending">PENDING</span>
+                    </td>
+                    <td class="muted" th:text="${row.createdAtDisplay}">01-01-2026</td>
+                    <td>
+                        <a th:if="${row.approved}" class="btn btn-sm btn-green"
+                           th:href="@{/track/{id}(id=${row.requestId})}">
+                            <span th:if="${row.trackingActive}" class="pulse-dot" style="background:#fff;"></span>
+                            <span th:text="${row.trackingActive ? 'Live Now — Open' : 'Share Live Location'}">Share Live Location</span>
+                        </a>
+                        <span th:unless="${row.approved}" class="muted">Waiting for admin approval</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(donations)}">
+                    <td colspan="7" class="empty">No donation offers yet. Visit Nearby Requests to respond.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

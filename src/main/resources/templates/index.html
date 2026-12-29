@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('BloodBond - Smart Blood Donation Platform')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: publicNav}"></div>
+
+<main class="wrap">
+
+    <section class="card">
+        <h2>Welcome to BloodBond</h2>
+        <p>
+            <b>BloodBond</b> is an online platform connecting blood donors, receivers, and hospitals.
+            It ensures quick, safe, and transparent blood donation and request management using a
+            centralized database and secure communication.
+        </p>
+    </section>
+
+    <section class="card">
+        <h2>Objectives</h2>
+        <ul class="plain">
+            <li>Provide a digital bridge between blood donors and seekers.</li>
+            <li>Enable blood banks to manage their stock efficiently.</li>
+            <li>Promote awareness through donation camps and alerts.</li>
+            <li>Ensure transparency and trust between users and hospitals.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>System Roles</h2>
+        <div class="roles-grid">
+            <div>
+                <h3>Donor</h3>
+                <p>Registers to donate blood, turns on location to see nearby requests, and shares live location after admin approval.</p>
+            </div>
+            <div>
+                <h3>Receiver</h3>
+                <p>Adds patient details by selecting the hospital, sends blood requests, and tracks approved donors live.</p>
+            </div>
+            <div>
+                <h3>Admin / Blood Bank</h3>
+                <p>Manages donors, requests, and hospitals with map coordinates, and approves donor mappings.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>System Architecture</h2>
+        <p>
+            BloodBond is built with Spring Boot, Spring MVC, Spring Data JPA, Thymeleaf and MySQL.
+            It securely handles donor and receiver data, providing role-based access, location-based
+            request matching, and live OpenStreetMap donor tracking after admin approval.
+        </p>
+    </section>
+
+    <footer>&copy; 2025 BloodBond | Smart Blood Donation Management System</footer>
+</main>
+
+</body>
+</html>

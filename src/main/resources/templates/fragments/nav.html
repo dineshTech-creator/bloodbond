@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Public / guest navigation -->
+<header th:fragment="publicNav">
+    <h1>BloodBond - Smart Blood Donation Management System</h1>
+    <nav class="nav-public">
+        <ul>
+            <li><a th:href="@{/}">Home</a></li>
+            <li><a th:href="@{/donor/register}">Donor Register</a></li>
+            <li><a th:href="@{/receiver/register}">Receiver Register</a></li>
+            <li><a th:href="@{/login}">Login</a></li>
+            <li><a th:href="@{/admin/login}">Admin</a></li>
+        </ul>
+    </nav>
+</header>
+<div th:fragment="publicNavBar" style="display:none;"></div>
+
+<!-- Donor navigation -->
+<header th:fragment="donorNav">
+    <h1>BloodBond - Donor Dashboard</h1>
+    <nav>
+        <ul>
+            <li><a th:href="@{/donor/home}">Home</a></li>
+            <li><a th:href="@{/donor/needed}">People Needing Blood</a></li>
+            <li><a th:href="@{/donor/donations}">My Donations</a></li>
+            <li><a th:href="@{/logout}">Logout</a></li>
+        </ul>
+    </nav>
+</header>
+<div th:fragment="donorNavBar" style="display:none;"></div>
+
+<!-- Receiver navigation -->
+<header th:fragment="receiverNav">
+    <h1>BloodBond - Smart Blood Donation Management System</h1>
+    <nav>
+        <ul>
+            <li><a th:href="@{/receiver/home}">Home</a></li>
+            <li><a th:href="@{/receiver/request}">Send Request</a></li>
+            <li><a th:href="@{/receiver/status}">Status &amp; Tracking</a></li>
+            <li><a th:href="@{/receiver/patients/new}">Add Patient</a></li>
+            <li><a th:href="@{/logout}">Logout</a></li>
+        </ul>
+    </nav>
+</header>
+<div th:fragment="receiverNavBar" style="display:none;"></div>
+
+<!-- Admin navigation -->
+<header th:fragment="adminNav">
+    <h1>BloodBond - Admin Dashboard</h1>
+    <nav>
+        <ul>
+            <li><a th:href="@{/admin/home}">Home</a></li>
+            <li><a th:href="@{/admin/mapping}">Map Donor &amp; Receiver</a></li>
+            <li><a th:href="@{/admin/donors}">View Donors</a></li>
+            <li><a th:href="@{/admin/requests}">All Requests</a></li>
+            <li><a th:href="@{/admin/hospitals/new}">Add Hospital</a></li>
+            <li><a th:href="@{/logout}">Logout</a></li>
+        </ul>
+    </nav>
+</header>
+<div th:fragment="adminNavBar" style="display:none;"></div>
+
+</body>
+</html>

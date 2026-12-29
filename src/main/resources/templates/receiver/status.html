@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Requests & Tracking - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: receiverNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Requests &amp; Live Donor Tracking</h2>
+            <p>Track approved donors live, and click <strong>Stop / Complete</strong> once the blood donation is finished.</p>
+        </div>
+        <a class="btn btn-blue" th:href="@{/receiver/request}">New Request</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Donor</th>
+                    <th>Status</th>
+                    <th>Requested At</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${requests}">
+                    <td th:text="${'#' + row.id}">#1</td>
+                    <td style="font-weight:600;" th:text="${row.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${row.bloodGroup}">A+</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${row.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${row.hospitalCity}">City</div>
+                    </td>
+                    <td th:text="${row.assignedDonorName != null ? row.assignedDonorName : 'Unassigned'}">Unassigned</td>
+                    <td>
+                        <span th:class="${row.status == 'PENDING' ? 'status-pill pending' : 'status-pill approved'}"
+                              th:text="${row.status}">PENDING</span>
+                    </td>
+                    <td class="muted" th:text="${row.createdAtDisplay}">01-01-2026 10:00</td>
+                    <td>
+                        <div class="actions-cell">
+                            <a th:if="${row.trackable}" class="btn btn-sm btn-green"
+                               th:href="@{/track/{id}(id=${row.id})}">Track Donor</a>
+                            <form th:if="${!row.completed}" th:action="@{/receiver/requests/{id}/complete(id=${row.id})}"
+                                  method="post" style="margin:0;">
+                                <button type="submit" class="btn-sm btn-blue">Complete / Stop</button>
+                            </form>
+                            <form th:action="@{/receiver/requests/{id}/delete(id=${row.id})}" method="post" style="margin:0;">
+                                <button type="submit" class="btn-sm btn-grey">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(requests)}">
+                    <td colspan="8" class="empty">No blood requests found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

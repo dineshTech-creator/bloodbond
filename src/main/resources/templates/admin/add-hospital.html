@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:replace="~{fragments/layout :: headContent('Hospitals - BloodBond')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: leafletHead}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: adminNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Hospitals &amp; Map Coordinates</h2>
+            <p>Pin each hospital on OpenStreetMap to enable distance-based requests and live donor tracking.</p>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="card">
+        <h3>Add New Hospital</h3>
+        <form th:action="@{/admin/hospitals}" method="post">
+            <div class="form-grid">
+                <div>
+                    <label for="hospitalName">Hospital Name</label>
+                    <input type="text" id="hospitalName" name="hospitalName" required>
+                </div>
+                <div>
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city" required>
+                </div>
+                <div class="span-2">
+                    <label for="address">Street Address / Landmark</label>
+                    <input type="text" id="address" name="address" placeholder="e.g. MG Road, Near Central Station">
+                </div>
+                <div>
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email">
+                </div>
+                <div>
+                    <label for="contact">Contact Number</label>
+                    <input type="text" id="contact" name="contact">
+                </div>
+            </div>
+
+            <div class="map-toolbar">
+                <label style="margin:0;">Pin Hospital Location (click map or drag marker)</label>
+                <button type="button" class="btn-sm btn-blue" id="btnHospitalGps">Use Current Location</button>
+            </div>
+            <div id="hospitalMap" class="map-box"></div>
+
+            <div class="form-grid">
+                <div>
+                    <label for="latitude">Latitude</label>
+                    <input type="number" step="any" id="latitude" name="latitude" placeholder="e.g. 18.5204">
+                </div>
+                <div>
+                    <label for="longitude">Longitude</label>
+                    <input type="number" step="any" id="longitude" name="longitude" placeholder="e.g. 73.8567">
+                </div>
+            </div>
+
+            <button type="submit">Add Hospital</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>Registered Hospitals</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Hospital</th>
+                    <th>City</th>
+                    <th>Coordinates</th>
+                    <th>Contact</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${hospitals}">
+                    <td th:text="${h.id}">1</td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${h.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${h.address}">Address</div>
+                    </td>
+                    <td th:text="${h.city}">City</td>
+                    <td>
+                        <span th:if="${h.latitude != null && h.longitude != null}" class="distance-tag"
+                              th:text="${#numbers.formatDecimal(h.latitude, 1, 4) + ', ' + #numbers.formatDecimal(h.longitude, 1, 4)}">18.52, 73.85</span>
+                        <span th:if="${h.latitude == null || h.longitude == null}" class="muted">Not pinned</span>
+                    </td>
+                    <td th:text="${h.contact}">02012345678</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(hospitals)}">
+                    <td colspan="5" class="empty">No hospitals added yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: leafletScripts}"></th:block>
+<script>
+(function () {
+    const map = L.map('hospitalMap').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+    const latInput = document.getElementById('latitude');
+    const lonInput = document.getElementById('longitude');
+
+    function setPin(lat, lng, zoom) {
+        latInput.value = lat.toFixed(6);
+        lonInput.value = lng.toFixed(6);
+        if (marker) {
+            marker.setLatLng([lat, lng]);
+        } else {
+            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            marker.on('dragend', function (e) {
+                const p = e.target.getLatLng();
+                latInput.value = p.lat.toFixed(6);
+                lonInput.value = p.lng.toFixed(6);
+            });
+        }
+        if (zoom) {
+            map.setView([lat, lng], zoom);
+        }
+    }
+
+    map.on('click', function (e) {
+        setPin(e.latlng.lat, e.latlng.lng);
+    });
+
+    document.getElementById('btnHospitalGps').addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                setPin(pos.coords.latitude, pos.coords.longitude, 15);
+            },
+            function () {
+                alert('Could not access your location. Click on the map to pin the hospital.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+})();
+</script>
+</body>
+</html>

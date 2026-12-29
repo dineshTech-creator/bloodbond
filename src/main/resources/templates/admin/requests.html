@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('All Blood Requests - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: adminNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>All Blood Requests</h2>
+            <p>Track approved donors live and review all requests across hospitals.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Receiver</th>
+                    <th>Donor</th>
+                    <th>Status</th>
+                    <th>Requested</th>
+                    <th>Tracking</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${requests}">
+                    <td th:text="${'#' + row.id}">#1</td>
+                    <td style="font-weight:600;" th:text="${row.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${row.bloodGroup}">A+</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${row.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${row.hospitalCity}">City</div>
+                    </td>
+                    <td>
+                        <div th:text="${row.receiverName}">Name</div>
+                        <div class="muted" th:text="${row.receiverEmail}">receiver@mail.com</div>
+                    </td>
+                    <td th:text="${row.donorName != null ? row.donorName : '—'}">—</td>
+                    <td>
+                        <span th:class="${row.status == 'PENDING' ? 'status-pill pending' : 'status-pill approved'}"
+                              th:text="${row.status}">PENDING</span>
+                    </td>
+                    <td class="muted" th:text="${row.createdAtDisplay}">01-01-2026 10:00</td>
+                    <td>
+                        <a th:if="${row.trackable}" class="btn btn-sm btn-green"
+                           th:href="@{/track/{id}(id=${row.id})}">Live Map</a>
+                        <span th:unless="${row.trackable}" class="muted">—</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(requests)}">
+                    <td colspan="9" class="empty">No blood requests found.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

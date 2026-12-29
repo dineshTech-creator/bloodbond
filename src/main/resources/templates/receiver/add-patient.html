@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Add Patient - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: receiverNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Add Patient</h2>
+            <p>Enter the patient's details and select the hospital where blood is needed.</p>
+        </div>
+        <a class="btn btn-blue" th:href="@{/receiver/request}">Send Blood Request</a>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="card medium">
+        <form th:action="@{/receiver/patients}" method="post">
+            <div class="form-grid">
+                <div>
+                    <label for="patientName">Patient Name</label>
+                    <input type="text" id="patientName" name="patientName" required>
+                </div>
+                <div>
+                    <label for="bloodGroup">Blood Group Required</label>
+                    <select id="bloodGroup" name="bloodGroup" required>
+                        <option value="">-- Select --</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div class="span-2">
+                    <label for="hospitalId">Select Hospital</label>
+                    <select id="hospitalId" name="hospitalId" required>
+                        <option value="">-- Select Hospital --</option>
+                        <option th:each="h : ${hospitals}" th:value="${h.id}"
+                                th:text="${h.hospitalName + (h.city != null && !h.city.isEmpty() ? ' — ' + h.city : '')}">Hospital</option>
+                    </select>
+                    <p class="muted" th:if="${#lists.isEmpty(hospitals)}">
+                        No hospitals available yet. Please ask an administrator to add one first.
+                    </p>
+                </div>
+                <div class="span-2">
+                    <label for="conditionDetails">Condition Details</label>
+                    <textarea id="conditionDetails" name="conditionDetails" rows="3"
+                              placeholder="Optional medical condition or urgency notes"></textarea>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-blue full">Add Patient</button>
+        </form>
+    </div>
+
+    <div class="card medium">
+        <h3>My Patients</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Condition</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${patients}">
+                    <td style="font-weight:600;" th:text="${p.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${p.bloodGroup}">A+</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${p.hospital.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${p.hospital.city}">City</div>
+                    </td>
+                    <td class="muted" th:text="${p.conditionDetails != null && !p.conditionDetails.isEmpty() ? p.conditionDetails : '—'}">—</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(patients)}">
+                    <td colspan="4" class="empty">You haven't added any patients yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

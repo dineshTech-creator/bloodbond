@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:replace="~{fragments/layout :: headContent('Nearby Blood Requests - BloodBond')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: leafletHead}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: donorNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Nearby Blood Requests</h2>
+            <p>
+                Blood group: <span class="blood-pill" th:text="${donorBloodGroup}">A+</span>
+                <span th:if="${locationReady}">
+                    &nbsp;&middot;&nbsp; Showing requests nearest to your turned-on location
+                </span>
+            </p>
+        </div>
+        <div class="actions-cell">
+            <button type="button" class="btn-green" id="btnTurnOnHere"
+                    th:text="${locationReady ? 'Refresh GPS Location' : 'Turn ON Location'}">Turn ON Location</button>
+            <a class="btn btn-grey" th:href="@{/donor/home}">My Profile</a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form id="gpsForm" th:action="@{/donor/location/toggle}" method="post" style="display:none;">
+        <input type="hidden" name="enabled" value="true">
+        <input type="hidden" name="latitude" id="gpsLat">
+        <input type="hidden" name="longitude" id="gpsLon">
+        <input type="hidden" name="redirect" value="/donor/needed">
+    </form>
+
+    <!-- Shown when donor has NOT turned on location yet -->
+    <div class="card" th:if="${!locationReady}">
+        <h3 style="margin-bottom:8px;">Turn ON Your Location to Donate</h3>
+        <p class="muted" style="margin-bottom:16px;">
+            To connect donors with nearby patients only, blood requests are shown after you turn ON your location.
+            Click <strong>Turn ON Location</strong> above, or pick your location on the map on your
+            <a th:href="@{/donor/home}">Donor Profile</a>.
+        </p>
+        <a class="btn" th:href="@{/donor/home}">Go to Donor Profile</a>
+    </div>
+
+    <!-- Shown when location IS ON -->
+    <div class="card" th:if="${locationReady}">
+        <form th:action="@{/donor/needed}" method="get" class="filter-bar">
+            <div class="field">
+                <label for="city">Filter by City / Hospital</label>
+                <input type="text" id="city" name="city" th:value="${city}" placeholder="e.g. Pune">
+            </div>
+            <div class="field">
+                <label for="radiusKm">Max Distance</label>
+                <select id="radiusKm" name="radiusKm">
+                    <option value="5" th:selected="${radiusKm != null && radiusKm == 5}">Within 5 km</option>
+                    <option value="10" th:selected="${radiusKm != null && radiusKm == 10}">Within 10 km</option>
+                    <option value="25" th:selected="${radiusKm != null && radiusKm == 25}">Within 25 km</option>
+                    <option value="50" th:selected="${radiusKm != null && radiusKm == 50}">Within 50 km</option>
+                    <option value="100" th:selected="${radiusKm != null && radiusKm == 100}">Within 100 km</option>
+                    <option value="0" th:selected="${radiusKm != null && radiusKm == 0}">All distances</option>
+                </select>
+            </div>
+            <button type="submit">Apply Filter</button>
+            <a class="btn btn-grey" th:href="@{/donor/needed}">Reset</a>
+        </form>
+
+        <div id="requestsMap" class="map-box" th:attr="data-donor-lat=${activeLat},data-donor-lon=${activeLon}"></div>
+
+        <div class="table-wrap">
+            <table id="requestsTable">
+                <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Distance</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${requests}"
+                    class="request-row"
+                    th:attr="data-hospital=${row.hospitalName},
+                             data-patient=${row.patientName},
+                             data-group=${row.bloodGroup},
+                             data-distance=${row.distanceKm},
+                             data-lat=${row.hospitalLatitude},
+                             data-lon=${row.hospitalLongitude}">
+                    <td style="font-weight:600;" th:text="${row.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${row.bloodGroup}">A+</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${row.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${row.hospitalAddress != null && !row.hospitalAddress.isEmpty() ? row.hospitalAddress : row.hospitalCity}">City</div>
+                    </td>
+                    <td>
+                        <span th:if="${row.distanceKm != null}" class="distance-tag"
+                              th:text="${row.distanceKm + ' km away'}">4.2 km away</span>
+                        <span th:if="${row.distanceKm == null}" class="muted">Location N/A</span>
+                    </td>
+                    <td><span class="status-pill pending" th:text="${row.status}">PENDING</span></td>
+                    <td>
+                        <form th:action="@{/donor/respond}" method="post" style="margin:0;">
+                            <input type="hidden" name="requestId" th:value="${row.id}">
+                            <button type="submit" class="btn-sm btn-green">I'm Ready to Donate</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(requests)}">
+                    <td colspan="6" class="empty">No matching blood requests within this distance. Try increasing the max distance filter.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: leafletScripts}"></th:block>
+<script>
+(function () {
+    const turnOnBtn = document.getElementById('btnTurnOnHere');
+    if (turnOnBtn) {
+        turnOnBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser. Please pin your location on your Donor Profile.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                function (pos) {
+                    document.getElementById('gpsLat').value = pos.coords.latitude.toFixed(6);
+                    document.getElementById('gpsLon').value = pos.coords.longitude.toFixed(6);
+                    document.getElementById('gpsForm').submit();
+                },
+                function () {
+                    alert('Unable to retrieve your GPS location. Please allow location access or pin it on your profile.');
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+    }
+
+    const mapEl = document.getElementById('requestsMap');
+    if (!mapEl) return;
+
+    const donorLat = parseFloat(mapEl.getAttribute('data-donor-lat'));
+    const donorLon = parseFloat(mapEl.getAttribute('data-donor-lon'));
+
+    const map = L.map('requestsMap').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const bounds = [];
+
+    if (!isNaN(donorLat) && !isNaN(donorLon)) {
+        L.circleMarker([donorLat, donorLon], {
+            radius: 9,
+            color: '#1D4ED8',
+            fillColor: '#3B82F6',
+            fillOpacity: 0.9,
+            weight: 3
+        }).addTo(map).bindPopup('<strong>Your Location</strong>');
+        bounds.push([donorLat, donorLon]);
+    }
+
+    document.querySelectorAll('.request-row').forEach(function (tr) {
+        const lat = parseFloat(tr.getAttribute('data-lat'));
+        const lon = parseFloat(tr.getAttribute('data-lon'));
+        if (!isNaN(lat) && !isNaN(lon)) {
+            const hName = tr.getAttribute('data-hospital') || '';
+            const pName = tr.getAttribute('data-patient') || '';
+            const bg = tr.getAttribute('data-group') || '';
+            const dist = tr.getAttribute('data-distance');
+            const distText = dist ? '<br>' + dist + ' km away' : '';
+            L.marker([lat, lon])
+                .addTo(map)
+                .bindPopup('<strong>' + hName + '</strong><br>Patient: ' + pName + ' (' + bg + ')' + distText);
+            bounds.push([lat, lon]);
+        }
+    });
+
+    if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+    }
+})();
+</script>
+</body>
+</html>

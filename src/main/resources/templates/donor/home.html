@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:replace="~{fragments/layout :: headContent('Donor Dashboard - BloodBond')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: leafletHead}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: donorNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Hello, <span th:text="${donor != null ? donor.name : donorEmail}">Donor</span></h2>
+            <p>
+                Blood Group: <span class="blood-pill" th:text="${donor != null ? donor.bloodGroup : '-'}">A+</span>
+                &nbsp;&middot;&nbsp;
+                <span th:text="${donor != null && donor.city != null ? donor.city : 'City not set'}">City</span>
+            </p>
+        </div>
+        <div class="actions-cell">
+            <a class="btn" th:href="@{/donor/needed}">Nearby Requests</a>
+            <a class="btn btn-grey" th:href="@{/donor/donations}">My Donations</a>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- Availability & Location Toggle Card -->
+    <div class="card" th:style="${donor != null && donor.locationEnabled ? 'border-color:#A7F3D0; background:#F0FDF4;' : 'border-color:#FECACA; background:#FEF2F2;'}">
+        <div class="map-toolbar" style="margin-bottom:0;">
+            <div>
+                <h3 style="margin-bottom:4px;">
+                    <span th:if="${donor != null && donor.locationEnabled}" class="status-pill live">
+                        <span class="pulse-dot"></span> LOCATION ON — READY TO DONATE
+                    </span>
+                    <span th:unless="${donor != null && donor.locationEnabled}" class="status-pill pending">
+                        LOCATION OFF — NOT VISIBLE TO NEARBY REQUESTS
+                    </span>
+                </h3>
+                <p class="muted" style="margin:6px 0 0;">
+                    Turn ON your location when you are ready to donate so you only see blood requests near you.
+                </p>
+            </div>
+            <div class="actions-cell">
+                <button type="button" class="btn-green" id="btnTurnOn"
+                        th:text="${donor != null && donor.locationEnabled ? 'Refresh GPS Location' : 'Turn ON Location'}">
+                    Turn ON Location
+                </button>
+                <form th:if="${donor != null && donor.locationEnabled}" th:action="@{/donor/location/toggle}" method="post" style="margin:0;">
+                    <input type="hidden" name="enabled" value="false">
+                    <input type="hidden" name="redirect" value="/donor/home">
+                    <button type="submit" class="btn-grey">Turn OFF Location</button>
+                </form>
+            </div>
+        </div>
+        <form id="locationToggleForm" th:action="@{/donor/location/toggle}" method="post" style="display:none;">
+            <input type="hidden" name="enabled" value="true">
+            <input type="hidden" name="latitude" id="locLat">
+            <input type="hidden" name="longitude" id="locLon">
+            <input type="hidden" name="redirect" value="/donor/home">
+        </form>
+        <div id="profileMapWrap" style="margin-top:16px;">
+            <p class="muted" style="margin-bottom:8px;">Or click on the map below to pin your location manually:</p>
+            <div id="profileMap" class="map-box" style="height:240px; margin-bottom:10px;"></div>
+            <div class="actions-cell">
+                <span class="muted" id="coordHint">
+                    <span th:if="${donor != null && donor.latitude != null && donor.longitude != null}"
+                          th:text="${'Saved: ' + #numbers.formatDecimal(donor.latitude, 1, 4) + ', ' + #numbers.formatDecimal(donor.longitude, 1, 4)}">Saved</span>
+                    <span th:if="${donor == null || donor.latitude == null || donor.longitude == null}">No coordinates saved yet.</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Blood Group</div>
+            <div class="stat-value" th:text="${donor != null ? donor.bloodGroup : '-'}">O+</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total Offers</div>
+            <div class="stat-value" th:text="${donations != null ? #lists.size(donations) : 0}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Availability</div>
+            <div class="stat-value" style="font-size:18px;"
+                 th:text="${donor != null && donor.locationEnabled ? 'Location ON' : 'Location OFF'}">Location OFF</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>My Donation Offers</h3>
+        <p class="muted">Once an admin approves your offer, click <strong>Share Live Location</strong> to help the hospital track your arrival.</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Status</th>
+                    <th>Requested</th>
+                    <th>Tracking</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${donations}">
+                    <td style="font-weight:600;" th:text="${row.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${row.bloodGroup}">A+</span></td>
+                    <td>
+                        <div style="font-weight:600;" th:text="${row.hospitalName}">Hospital</div>
+                        <div class="muted" th:text="${row.hospitalCity}">City</div>
+                    </td>
+                    <td>
+                        <span th:if="${row.approved}" class="status-pill approved">APPROVED</span>
+                        <span th:unless="${row.approved}" class="status-pill pending">PENDING APPROVAL</span>
+                    </td>
+                    <td class="muted" th:text="${row.createdAtDisplay}">01-01-2026</td>
+                    <td>
+                        <a th:if="${row.approved}" class="btn btn-sm btn-green"
+                           th:href="@{/track/{id}(id=${row.requestId})}">
+                            <span th:if="${row.trackingActive}" class="pulse-dot" style="background:#fff;"></span>
+                            <span th:text="${row.trackingActive ? 'Sharing Live' : 'Share Live Location'}">Share Live Location</span>
+                        </a>
+                        <span th:unless="${row.approved}" class="muted">Available after approval</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(donations)}">
+                    <td colspan="6" class="empty">You have not responded to any requests yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: leafletScripts}"></th:block>
+<script th:inline="javascript">
+(function () {
+    const savedLat = /*[[${donor != null ? donor.latitude : null}]]*/ null;
+    const savedLon = /*[[${donor != null ? donor.longitude : null}]]*/ null;
+
+    const form = document.getElementById('locationToggleForm');
+    const latInput = document.getElementById('locLat');
+    const lonInput = document.getElementById('locLon');
+
+    const initCenter = (savedLat !== null && savedLon !== null) ? [savedLat, savedLon] : [20.5937, 78.9629];
+    const initZoom = (savedLat !== null && savedLon !== null) ? 13 : 5;
+    const map = L.map('profileMap').setView(initCenter, initZoom);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+    if (savedLat !== null && savedLon !== null) {
+        marker = L.marker([savedLat, savedLon]).addTo(map).bindPopup('Your saved location');
+    }
+
+    map.on('click', function (e) {
+        latInput.value = e.latlng.lat.toFixed(6);
+        lonInput.value = e.latlng.lng.toFixed(6);
+        form.submit();
+    });
+
+    document.getElementById('btnTurnOn').addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser. Click directly on the map instead.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                latInput.value = pos.coords.latitude.toFixed(6);
+                lonInput.value = pos.coords.longitude.toFixed(6);
+                form.submit();
+            },
+            function () {
+                alert('Could not access GPS location. You can click directly on the map below to turn on your location.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+})();
+</script>
+</body>
+</html>

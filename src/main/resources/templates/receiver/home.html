@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Receiver Dashboard - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: receiverNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Receiver Dashboard</h2>
+            <p>Signed in as <strong th:text="${receiverEmail}">receiver@example.com</strong></p>
+        </div>
+        <div class="actions-cell">
+            <a class="btn btn-blue" th:href="@{/receiver/patients/new}">Add Patient</a>
+            <a class="btn" th:href="@{/receiver/request}">New Blood Request</a>
+        </div>
+    </div>
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">My Patients</div>
+            <div class="stat-value" th:text="${patientCount != null ? patientCount : 0}">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">My Blood Requests</div>
+            <div class="stat-value" th:text="${requestCount != null ? requestCount : 0}">0</div>
+        </div>
+    </div>
+
+    <div class="roles-grid">
+        <div class="feature-card">
+            <div class="feature-icon blue">1</div>
+            <h3>Add Patient Details</h3>
+            <p>Add any patient and select the hospital where blood is needed.</p>
+            <a class="btn btn-sm btn-blue" th:href="@{/receiver/patients/new}">Add Patient</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">2</div>
+            <h3>Request Blood</h3>
+            <p>Send an urgent request to compatible nearby donors with location turned ON.</p>
+            <a class="btn btn-sm" th:href="@{/receiver/request}">Send Request</a>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon green">3</div>
+            <h3>Track Approved Donors</h3>
+            <p>Check approval status and follow the donor's live arrival on OpenStreetMap.</p>
+            <a class="btn btn-sm btn-green" th:href="@{/receiver/status}">View &amp; Track</a>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

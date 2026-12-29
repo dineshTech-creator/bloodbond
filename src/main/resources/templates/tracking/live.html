@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:replace="~{fragments/layout :: headContent('Live Donor Tracking - BloodBond')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: leafletHead}"></th:block>
+</head>
+<body>
+
+<th:block th:if="${viewerRole == 'DONOR'}">
+    <div th:replace="~{fragments/nav :: donorNav}"></div>
+</th:block>
+<th:block th:if="${viewerRole == 'RECEIVER'}">
+    <div th:replace="~{fragments/nav :: receiverNav}"></div>
+</th:block>
+<th:block th:if="${viewerRole == 'ADMIN'}">
+    <div th:replace="~{fragments/nav :: adminNav}"></div>
+</th:block>
+<th:block th:if="${viewerRole == 'GUEST'}">
+    <div th:replace="~{fragments/nav :: publicNav}"></div>
+</th:block>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Live Donor Tracking &mdash; Request #<span th:text="${tracking.requestId}">1</span></h2>
+            <p>
+                <span th:text="${tracking.hospitalName}">Hospital</span>
+                <span th:if="${tracking.hospitalCity != null}" th:text="${' — ' + tracking.hospitalCity}">City</span>
+            </p>
+        </div>
+        <div class="actions-cell">
+            <span id="liveBadge" th:class="${tracking.trackingActive ? 'status-pill live' : 'status-pill pending'}">
+                <span th:if="${tracking.trackingActive}" class="pulse-dot"></span>
+                <span id="liveBadgeText" th:text="${tracking.trackingActive ? 'LIVE TRACKING ACTIVE' : 'WAITING FOR DONOR GPS'}">WAITING</span>
+            </span>
+            <a th:if="${viewerRole == 'DONOR'}" class="btn btn-grey btn-sm" th:href="@{/donor/donations}">Back</a>
+            <a th:if="${viewerRole == 'RECEIVER'}" class="btn btn-grey btn-sm" th:href="@{/receiver/status}">Back</a>
+            <form th:if="${viewerRole == 'RECEIVER' && tracking.requestStatus != 'COMPLETED'}"
+                  th:action="@{/receiver/requests/{id}/complete(id=${tracking.requestId})}"
+                  method="post" style="margin:0;">
+                <button type="submit" class="btn-sm btn-blue">Complete / Stop Request</button>
+            </form>
+            <a th:if="${viewerRole == 'ADMIN'}" class="btn btn-grey btn-sm" th:href="@{/admin/requests}">Back</a>
+        </div>
+    </div>
+
+    <div th:if="${tracking.requestStatus == 'COMPLETED'}" class="alert alert-success">
+        This blood request has been marked as <strong>COMPLETED</strong> by the receiver. Live location tracking is stopped.
+    </div>
+    <div th:if="${!tracking.approved && tracking.requestStatus != 'COMPLETED'}" class="alert alert-info">
+        Live location tracking becomes available only after an administrator approves a donor for this request.
+    </div>
+
+    <div class="tracking-layout">
+        <div class="card" style="padding:16px;">
+            <div class="map-toolbar" th:if="${isDonorViewer}">
+                <span class="muted">Share your live GPS location so the hospital can see your ETA.</span>
+                <div class="actions-cell">
+                    <button type="button" class="btn-green btn-sm" id="btnStartShare">Start Sharing Location</button>
+                    <button type="button" class="btn-grey btn-sm" id="btnStopShare">Stop Sharing</button>
+                </div>
+            </div>
+            <div id="liveError" class="alert alert-error" style="display:none; margin-bottom:12px;"></div>
+            <div id="trackingMap" class="map-box tall" style="margin-bottom:0;"></div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3>Tracking Summary</h3>
+                <div class="info-list">
+                    <div class="info-row">
+                        <span class="k">Patient</span>
+                        <span class="v" th:text="${tracking.patientName}">Patient</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Blood Group</span>
+                        <span class="v"><span class="blood-pill" th:text="${tracking.bloodGroup}">A+</span></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Hospital</span>
+                        <span class="v" th:text="${tracking.hospitalName}">Hospital</span>
+                    </div>
+                    <div class="info-row" th:if="${tracking.hospitalAddress != null && !tracking.hospitalAddress.isEmpty()}">
+                        <span class="k">Address</span>
+                        <span class="v" th:text="${tracking.hospitalAddress}">Address</span>
+                    </div>
+                    <div class="info-row" th:if="${tracking.approved}">
+                        <span class="k">Assigned Donor</span>
+                        <span class="v" id="donorNameVal" th:text="${tracking.donorName}">Donor</span>
+                    </div>
+                    <div class="info-row" th:if="${tracking.approved && tracking.donorMobile != null}">
+                        <span class="k">Donor Mobile</span>
+                        <span class="v" th:text="${tracking.donorMobile}">9999999999</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Distance to Hospital</span>
+                        <span class="v" id="distanceVal"
+                              th:text="${tracking.distanceKm != null ? tracking.distanceKm + ' km' : 'Waiting...'}">Waiting...</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="k">Last Updated</span>
+                        <span class="v" id="updatedVal"
+                              th:text="${tracking.updatedAtDisplay != null && !tracking.updatedAtDisplay.isEmpty() ? tracking.updatedAtDisplay : 'Not yet shared'}">Not yet shared</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:18px;">
+                <h3 style="margin-bottom:6px;">Map Legend</h3>
+                <p class="muted" style="margin-bottom:4px;">&#128308; <strong>Red marker</strong>: Approved donor (live GPS)</p>
+                <p class="muted" style="margin-bottom:0;">&#128309; <strong>Blue marker</strong>: Destination hospital</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: leafletScripts}"></th:block>
+<script th:inline="javascript">
+(function () {
+    const requestId = /*[[${tracking.requestId}]]*/ 0;
+    const isDonor = /*[[${isDonorViewer}]]*/ false;
+    const trackingToken = /*[[${trackingToken}]]*/ '';
+    const initialData = /*[[${tracking}]]*/ {};
+
+    const map = L.map('trackingMap').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let hospitalMarker = null;
+    let donorMarker = null;
+    let routeLine = null;
+    let fittedOnce = false;
+    let watchId = null;
+
+    const hospitalIcon = L.divIcon({
+        className: 'custom-pin',
+        html: '<div style="width:18px;height:18px;border-radius:50%;background:#2563EB;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+
+    const donorIcon = L.divIcon({
+        className: 'custom-pin',
+        html: '<div style="width:18px;height:18px;border-radius:50%;background:#DC2626;border:3px solid #fff;box-shadow:0 2px 10px rgba(220,38,38,.55);"></div>',
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+    });
+
+    function showError(msg) {
+        const el = document.getElementById('liveError');
+        el.textContent = msg;
+        el.style.display = msg ? 'block' : 'none';
+    }
+
+    function render(data) {
+        const badge = document.getElementById('liveBadge');
+        const badgeText = document.getElementById('liveBadgeText');
+        if (data.trackingActive) {
+            badge.className = 'status-pill live';
+            badgeText.textContent = 'LIVE TRACKING ACTIVE';
+        } else {
+            badge.className = 'status-pill pending';
+            badgeText.textContent = data.approved ? 'WAITING FOR DONOR GPS' : 'AWAITING APPROVAL';
+        }
+
+        document.getElementById('distanceVal').textContent =
+            data.distanceKm !== null && data.distanceKm !== undefined ? data.distanceKm + ' km' : 'Waiting...';
+        document.getElementById('updatedVal').textContent =
+            data.updatedAtDisplay ? data.updatedAtDisplay : 'Not yet shared';
+
+        const pts = [];
+        if (data.hospitalLatitude !== null && data.hospitalLongitude !== null) {
+            const hPos = [data.hospitalLatitude, data.hospitalLongitude];
+            pts.push(hPos);
+            if (!hospitalMarker) {
+                hospitalMarker = L.marker(hPos, { icon: hospitalIcon }).addTo(map)
+                    .bindPopup('<strong>' + data.hospitalName + '</strong><br>Destination Hospital');
+            } else {
+                hospitalMarker.setLatLng(hPos);
+            }
+        }
+
+        if (data.donorLatitude !== null && data.donorLongitude !== null) {
+            const dPos = [data.donorLatitude, data.donorLongitude];
+            pts.push(dPos);
+            if (!donorMarker) {
+                donorMarker = L.marker(dPos, { icon: donorIcon }).addTo(map)
+                    .bindPopup('<strong>' + (data.donorName || 'Donor') + '</strong><br>' +
+                        (data.trackingActive ? 'Live location' : 'Last known location'));
+            } else {
+                donorMarker.setLatLng(dPos);
+            }
+        }
+
+        if (pts.length === 2) {
+            if (!routeLine) {
+                routeLine = L.polyline(pts, { color: '#DC2626', weight: 3, dashArray: '8, 8' }).addTo(map);
+            } else {
+                routeLine.setLatLngs(pts);
+            }
+        }
+
+        if (!fittedOnce && pts.length > 0) {
+            map.fitBounds(pts, { padding: [50, 50], maxZoom: 15 });
+            fittedOnce = true;
+        }
+    }
+
+    render(initialData);
+
+    // Poll backend every 5 seconds for live updates.
+    const pollUrl = '/api/tracking/' + requestId + (trackingToken ? '?token=' + encodeURIComponent(trackingToken) : '');
+    setInterval(function () {
+        fetch(pollUrl, { credentials: 'same-origin' })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) { if (data) render(data); })
+            .catch(function () {});
+    }, 5000);
+
+    if (isDonor) {
+        const btnStart = document.getElementById('btnStartShare');
+        const btnStop = document.getElementById('btnStopShare');
+
+        function sendCoords(lat, lon) {
+            fetch('/api/tracking/' + requestId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ latitude: lat, longitude: lon })
+            })
+                .then(function (res) { return res.json().then(function (d) { return { ok: res.ok, d: d }; }); })
+                .then(function (r) {
+                    if (r.ok) {
+                        showError('');
+                        render(r.d);
+                    } else {
+                        showError(r.d.error || 'Could not update location.');
+                    }
+                })
+                .catch(function () {
+                    showError('Network error while sending live location.');
+                });
+        }
+
+        btnStart.addEventListener('click', startSharing);
+
+        function startSharing() {
+            if (!navigator.geolocation) {
+                showError('Geolocation is not supported by your browser.');
+                return;
+            }
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+            btnStart.disabled = true;
+            btnStart.textContent = 'Sharing Live...';
+            showError('');
+
+            watchId = navigator.geolocation.watchPosition(
+                function (pos) {
+                    sendCoords(pos.coords.latitude, pos.coords.longitude);
+                },
+                function () {
+                    btnStart.disabled = false;
+                    btnStart.textContent = 'Start Sharing Location';
+                    showError('Location permission denied or unavailable. Please allow GPS access.');
+                },
+                { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
+            );
+        }
+
+        if (initialData.trackingActive && initialData.requestStatus !== 'COMPLETED') {
+            startSharing();
+        }
+
+        btnStop.addEventListener('click', function () {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            btnStart.disabled = false;
+            btnStart.textContent = 'Start Sharing Location';
+            fetch('/api/tracking/' + requestId + '/stop', {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+                .then(function (res) { return res.ok ? res.json() : null; })
+                .then(function (data) { if (data) render(data); })
+                .catch(function () {});
+        });
+    }
+})();
+</script>
+</body>
+</html>

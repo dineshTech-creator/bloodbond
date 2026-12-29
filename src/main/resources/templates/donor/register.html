@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <th:block th:replace="~{fragments/layout :: headContent('Donor Registration - BloodBond')}"></th:block>
+    <th:block th:replace="~{fragments/layout :: leafletHead}"></th:block>
+</head>
+<body>
+
+<div th:replace="~{fragments/nav :: publicNav}"></div>
+
+<main class="wrap">
+    <div class="card medium">
+        <h2>Donor Registration</h2>
+        <p class="muted" style="margin-bottom:20px;">Pin your location so we can show you nearby blood requests first.</p>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/donor/register}" th:object="${form}" method="post">
+            <div class="form-grid">
+                <div>
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" th:field="*{name}" required>
+                </div>
+                <div>
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" th:field="*{email}" required placeholder="example@gmail.com">
+                </div>
+                <div>
+                    <label for="mobile">Mobile Number</label>
+                    <input type="text" id="mobile" th:field="*{mobile}" required
+                           pattern="[6789][0-9]{9}" title="Mobile number must be 10 digits">
+                </div>
+                <div>
+                    <label for="bloodGroup">Blood Group</label>
+                    <select id="bloodGroup" th:field="*{bloodGroup}" required>
+                        <option value="">-- Select --</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="city">City</label>
+                    <input type="text" id="city" th:field="*{city}" required>
+                </div>
+                <div>
+                    <label for="dob">Date of Birth</label>
+                    <input type="date" id="dob" th:field="*{dob}" required>
+                </div>
+                <div>
+                    <label for="adhar">Aadhar Number</label>
+                    <input type="text" id="adhar" th:field="*{adhar}" required
+                           pattern="[0-9]{12}" title="Enter a 12-digit Aadhar number">
+                </div>
+                <div>
+                    <label for="password">Password</label>
+                    <input type="password" id="password" th:field="*{password}" required minlength="6">
+                </div>
+            </div>
+
+            <fieldset>
+                <label>Gender</label>
+                <div class="radio-group">
+                    <label class="radio-row"><input type="radio" th:field="*{gender}" value="Male" required> Male</label>
+                    <label class="radio-row"><input type="radio" th:field="*{gender}" value="Female"> Female</label>
+                    <label class="radio-row"><input type="radio" th:field="*{gender}" value="Other"> Other</label>
+                </div>
+            </fieldset>
+
+            <div class="map-toolbar">
+                <label style="margin:0;">Your Location (optional — click map or use GPS)</label>
+                <button type="button" class="btn-sm btn-blue" id="btnUseGps">Use My Current Location</button>
+            </div>
+            <div id="donorMap" class="map-box"></div>
+            <div class="form-grid">
+                <div>
+                    <label for="latitude">Latitude</label>
+                    <input type="number" step="any" id="latitude" th:field="*{latitude}" placeholder="e.g. 18.5204">
+                </div>
+                <div>
+                    <label for="longitude">Longitude</label>
+                    <input type="number" step="any" id="longitude" th:field="*{longitude}" placeholder="e.g. 73.8567">
+                </div>
+            </div>
+
+            <button type="submit" class="full">Create Donor Account</button>
+        </form>
+    </div>
+</main>
+
+<th:block th:replace="~{fragments/layout :: leafletScripts}"></th:block>
+<script>
+(function () {
+    const map = L.map('donorMap').setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let marker = null;
+    const latInput = document.getElementById('latitude');
+    const lonInput = document.getElementById('longitude');
+
+    function setPin(lat, lng, zoom) {
+        latInput.value = lat.toFixed(6);
+        lonInput.value = lng.toFixed(6);
+        if (marker) {
+            marker.setLatLng([lat, lng]);
+        } else {
+            marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+            marker.on('dragend', function (e) {
+                const p = e.target.getLatLng();
+                latInput.value = p.lat.toFixed(6);
+                lonInput.value = p.lng.toFixed(6);
+            });
+        }
+        if (zoom) {
+            map.setView([lat, lng], zoom);
+        }
+    }
+
+    map.on('click', function (e) {
+        setPin(e.latlng.lat, e.latlng.lng);
+    });
+
+    document.getElementById('btnUseGps').addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                setPin(pos.coords.latitude, pos.coords.longitude, 14);
+            },
+            function () {
+                alert('Could not access your location. You can click directly on the map instead.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+})();
+</script>
+</body>
+</html>

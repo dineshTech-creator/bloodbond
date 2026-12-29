@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: bloodbond
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: THYMELEAF_CACHE
+        value: "true"
+      - key: APP_BASE_URL
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false

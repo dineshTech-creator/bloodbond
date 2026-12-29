@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Donor Login - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: publicNav}"></div>
+
+<main class="wrap">
+    <div class="card narrow">
+        <h2 class="center">Donor Sign In</h2>
+        <p class="center muted" style="margin-bottom:20px;">View nearby blood requests and manage active donations</p>
+
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <form th:action="@{/donor/login}" method="post">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Enter password" required>
+
+            <button type="submit" class="full">Sign In</button>
+        </form>
+
+        <p class="center muted" style="margin-top:18px;">
+            New donor? <a th:href="@{/donor/register}">Create an account</a>
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Pending Approvals - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: adminNav}"></div>
+
+<main class="wrap">
+    <div class="page-header">
+        <div>
+            <h2>Pending Donor Approvals</h2>
+            <p>Approving a match notifies the receiver by email and unlocks live donor location tracking.</p>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <div class="card">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Donor Email</th>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Hospital</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="row : ${approvals}">
+                    <td style="font-weight:600;" th:text="${row.donorEmail}">donor@mail.com</td>
+                    <td th:text="${row.patientName}">Patient</td>
+                    <td><span class="blood-pill" th:text="${row.bloodGroup}">A+</span></td>
+                    <td th:text="${row.hospitalName}">Hospital</td>
+                    <td><span class="status-pill pending" th:text="${row.status}">PENDING</span></td>
+                    <td>
+                        <form th:action="@{/admin/mapping/approve}" method="post" style="margin:0;">
+                            <input type="hidden" name="requestId" th:value="${row.requestId}">
+                            <input type="hidden" name="donorId" th:value="${row.donorId}">
+                            <button type="submit" class="btn-sm btn-green">Approve &amp; Enable Tracking</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(approvals)}">
+                    <td colspan="6" class="empty">No pending donor approvals.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+</body>
+</html>

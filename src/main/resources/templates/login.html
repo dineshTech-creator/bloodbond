@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Sign In - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: publicNav}"></div>
+
+<main class="wrap">
+    <div class="card narrow">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <h2 class="center">Welcome Back</h2>
+        <p class="center muted" style="margin-bottom:22px;">Choose your account type to continue</p>
+
+        <div class="roles-grid" style="grid-template-columns: 1fr;">
+            <a class="btn full" th:href="@{/donor/login}">Donor Sign In</a>
+            <a class="btn btn-blue full" th:href="@{/receiver/login}">Hospital / Receiver Sign In</a>
+            <a class="btn btn-grey full" th:href="@{/admin/login}">Admin Sign In</a>
+        </div>
+
+        <p class="center muted" style="margin-top:20px;">
+            New here?
+            <a th:href="@{/donor/register}">Donor Register</a> &middot;
+            <a th:href="@{/receiver/register}">Receiver Register</a>
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

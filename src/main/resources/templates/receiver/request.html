@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Send Blood Request - BloodBond')}"></head>
+<body>
+
+<div th:replace="~{fragments/nav :: receiverNav}"></div>
+
+<main class="wrap">
+    <div class="card narrow">
+        <h2>Send Blood Request</h2>
+        <p class="muted" style="margin-bottom:20px;">
+            Choose one of your added patients. Nearby compatible donors who have turned ON their location will see this request.
+        </p>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/receiver/request}" method="post">
+            <label for="patientId">Select Patient</label>
+            <select id="patientId" name="patientId" required>
+                <option value="">-- Select Patient --</option>
+                <option th:each="p : ${patients}" th:value="${p.id}"
+                        th:text="${p.patientName + ' (' + p.bloodGroup + ') — ' + p.hospital.hospitalName}">Patient</option>
+            </select>
+
+            <button type="submit" class="full">Send Blood Request</button>
+        </form>
+
+        <p class="center muted" style="margin-top:16px;" th:if="${#lists.isEmpty(patients)}">
+            No patients added yet. <a th:href="@{/receiver/patients/new}">Add a patient</a> and select their hospital first.
+        </p>
+    </div>
+</main>
+
+</body>
+</html>
