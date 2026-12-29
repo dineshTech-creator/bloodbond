@@ -52,6 +52,7 @@ public class AuthController {
             return "redirect:/donor/login";
         }
 
+        clearOtherRoles(session);
         session.setAttribute("donorId", donor.get().getId());
         session.setAttribute("donorEmail", donor.get().getEmail());
         session.setAttribute("donorBloodGroup", donor.get().getBloodGroup());
@@ -79,6 +80,7 @@ public class AuthController {
             return "redirect:/receiver/login";
         }
 
+        clearOtherRoles(session);
         Receiver loggedIn = receiver.get();
         session.setAttribute("receiverId", loggedIn.getId());
         session.setAttribute("receiverEmail", loggedIn.getEmail());
@@ -107,8 +109,19 @@ public class AuthController {
             return "redirect:/admin/login";
         }
 
+        clearOtherRoles(session);
         session.setAttribute("adminUser", username);
         return "redirect:/admin/home";
+    }
+
+    private void clearOtherRoles(HttpSession session) {
+        session.removeAttribute("donorId");
+        session.removeAttribute("donorEmail");
+        session.removeAttribute("donorBloodGroup");
+        session.removeAttribute("receiverId");
+        session.removeAttribute("receiverEmail");
+        session.removeAttribute("hospitalId");
+        session.removeAttribute("adminUser");
     }
 
     // ---------------- Logout ----------------
