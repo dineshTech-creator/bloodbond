@@ -19,6 +19,7 @@ public class BloodRequestRow {
     private final Long assignedDonorId;
     private final String assignedDonorName;
     private Double distanceKm;
+    private boolean alreadyResponded;
 
     public BloodRequestRow(Long id, String patientName, String bloodGroup,
                            String hospitalName, String hospitalCity, String hospitalAddress,
@@ -102,6 +103,14 @@ public class BloodRequestRow {
 
     public void setDistanceKm(Double distanceKm) {
         this.distanceKm = distanceKm;
+    }
+
+    public boolean isAlreadyResponded() {
+        return alreadyResponded;
+    }
+
+    public void setAlreadyResponded(boolean alreadyResponded) {
+        this.alreadyResponded = alreadyResponded;
     }
 
     public String getCreatedAtDisplay() {

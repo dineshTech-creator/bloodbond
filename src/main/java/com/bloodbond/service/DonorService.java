@@ -13,8 +13,10 @@ import com.bloodbond.util.GeoUtil;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -107,16 +109,20 @@ public class DonorService {
     }
 
     @Transactional(readOnly = true)
-    public List<BloodRequestRow> openRequestsFor(String bloodGroup, Double donorLat, Double donorLon,
-                                                 Double maxRadiusKm, String cityFilter) {
+    public List<BloodRequestRow> openRequestsFor(Long donorId, String bloodGroup, Double donorLat,
+                                                 Double donorLon, Double maxRadiusKm, String cityFilter) {
         List<BloodRequestRow> rows = bloodRequestRepository
                 .findOpenRequestsForBloodGroup(BloodRequest.STATUS_PENDING, bloodGroup);
+        Set<Long> respondedRequestIds = donorId == null
+                ? new HashSet<>()
+                : new HashSet<>(donorResponseRepository.findRequestIdsByDonorId(donorId));
 
         boolean hasCoords = GeoUtil.isValidCoordinate(donorLat, donorLon);
         String cityQuery = cityFilter == null ? "" : cityFilter.trim().toLowerCase();
 
         List<BloodRequestRow> filtered = new ArrayList<>();
         for (BloodRequestRow row : rows) {
+            row.setAlreadyResponded(respondedRequestIds.contains(row.getId()));
             if (!cityQuery.isEmpty()) {
                 String hospitalCity = row.getHospitalCity() == null ? "" : row.getHospitalCity().toLowerCase();
                 String hospitalName = row.getHospitalName() == null ? "" : row.getHospitalName().toLowerCase();

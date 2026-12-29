@@ -122,7 +122,7 @@ public class DonorController {
         model.addAttribute("activeLat", activeLat);
         model.addAttribute("activeLon", activeLon);
         model.addAttribute("requests", locationReady
-                ? donorService.openRequestsFor(bloodGroup, activeLat, activeLon,
+                ? donorService.openRequestsFor(donorId, bloodGroup, activeLat, activeLon,
                         effectiveRadius > 0 ? effectiveRadius : null, city)
                 : Collections.emptyList());
         return "donor/needed";

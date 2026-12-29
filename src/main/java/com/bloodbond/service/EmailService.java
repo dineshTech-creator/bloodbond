@@ -1,5 +1,6 @@
 package com.bloodbond.service;
 
+import java.util.concurrent.CompletableFuture;
 import javax.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,17 +32,19 @@ public class EmailService {
             log.warn("Mail is not configured (set MAIL_USERNAME / MAIL_PASSWORD); skipping email to {}", to);
             return;
         }
-        try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(fromAddress);
-            message.setTo(to);
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
-            log.info("Email sent successfully to {}", to);
-        } catch (Exception e) {
-            log.error("Could not send email to {}: {}", to, e.getMessage());
-        }
+        CompletableFuture.runAsync(() -> {
+            try {
+                SimpleMailMessage message = new SimpleMailMessage();
+                message.setFrom(fromAddress);
+                message.setTo(to);
+                message.setSubject(subject);
+                message.setText(body);
+                mailSender.send(message);
+                log.info("Email sent successfully to {}", to);
+            } catch (Exception e) {
+                log.error("Could not send email to {}: {}", to, e.getMessage());
+            }
+        });
     }
 
     public void sendHtml(String to, String subject, String plainTextBody, String htmlBody) {
@@ -49,17 +52,19 @@ public class EmailService {
             log.warn("Mail is not configured (set MAIL_USERNAME / MAIL_PASSWORD); skipping email to {}", to);
             return;
         }
-        try {
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
-            helper.setFrom(fromAddress);
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(plainTextBody, htmlBody);
-            mailSender.send(mimeMessage);
-            log.info("HTML email sent successfully to {}", to);
-        } catch (Exception e) {
-            log.error("Could not send HTML email to {}: {}", to, e.getMessage());
-        }
+        CompletableFuture.runAsync(() -> {
+            try {
+                MimeMessage mimeMessage = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+                helper.setFrom(fromAddress);
+                helper.setTo(to);
+                helper.setSubject(subject);
+                helper.setText(plainTextBody, htmlBody);
+                mailSender.send(mimeMessage);
+                log.info("HTML email sent successfully to {}", to);
+            } catch (Exception e) {
+                log.error("Could not send HTML email to {}: {}", to, e.getMessage());
+            }
+        });
     }
 }

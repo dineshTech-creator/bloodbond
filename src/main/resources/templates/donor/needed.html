@@ -105,7 +105,10 @@
                     </td>
                     <td><span class="status-pill pending" th:text="${row.status}">PENDING</span></td>
                     <td>
-                        <form th:action="@{/donor/respond}" method="post" style="margin:0;">
+                        <span th:if="${row.alreadyResponded}" class="status-pill pending">
+                            Waiting for Admin Approval
+                        </span>
+                        <form th:unless="${row.alreadyResponded}" th:action="@{/donor/respond}" method="post" style="margin:0;">
                             <input type="hidden" name="requestId" th:value="${row.id}">
                             <button type="submit" class="btn-sm btn-green">I'm Ready to Donate</button>
                         </form>

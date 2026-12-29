@@ -32,6 +32,9 @@ public interface DonorResponseRepository extends JpaRepository<DonorResponse, Lo
             + "order by dr.createdAt desc")
     List<DonorDonationRow> findRowsByDonorId(@Param("donorId") Long donorId);
 
+    @Query("select dr.request.id from DonorResponse dr where dr.donor.id = :donorId")
+    List<Long> findRequestIdsByDonorId(@Param("donorId") Long donorId);
+
     List<DonorResponse> findByRequestIdAndDonorId(Long requestId, Long donorId);
 
     List<DonorResponse> findByRequestId(Long requestId);
